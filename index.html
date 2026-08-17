@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>墨剑修仙录 · 3D 水墨原型</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#f2ece0;
+    font-family:"KaiTi","STKaiti","SimSun",serif; color:#1a1a1a; cursor:default; }
+  #view { position:absolute; inset:0; }
+  canvas { display:block; }
+  /* 宣纸/墨韵叠加，强化水墨观感 */
+  #ink-overlay { position:absolute; inset:0; pointer-events:none; z-index:5;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(0,0,0,0) 55%, rgba(20,18,14,0.28) 100%),
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.012) 0 2px, rgba(0,0,0,0) 2px 4px);
+    mix-blend-mode:multiply; }
+  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:18px; background:radial-gradient(circle at 50% 35%, rgba(242,236,224,.9), rgba(220,212,196,.97));
+    text-align:center; z-index:10; }
+  .hidden { display:none !important; }
+  h1 { font-size:54px; letter-spacing:12px; color:#17140f; text-shadow:0 2px 0 rgba(255,255,255,.4); }
+  h2 { font-size:30px; letter-spacing:6px; }
+  p.tip { font-size:14px; color:#4a4234; max-width:660px; line-height:1.8; }
+  button { font-family:inherit; font-size:20px; letter-spacing:4px; color:#f2ece0;
+    background:linear-gradient(180deg,#2b2620,#15110c); border:1px solid #000; border-radius:6px;
+    padding:12px 34px; cursor:pointer; transition:.15s; }
+  button:hover { background:linear-gradient(180deg,#3a342b,#221c14); transform:translateY(-2px); }
+  .row { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; }
+  .card { width:150px; height:190px; border:2px solid #6b6253; border-radius:10px;
+    background:rgba(255,255,255,.25); cursor:pointer; display:flex; flex-direction:column;
+    align-items:center; justify-content:flex-start; gap:6px; padding:8px; transition:.15s; }
+  .card:hover { border-color:#17140f; background:rgba(255,255,255,.4); }
+  .card.sel { border-color:#000; box-shadow:0 0 16px rgba(0,0,0,.35); }
+  .card canvas { width:110px; height:130px; border-radius:6px; background:#e9e3d6; }
+  .card .lbl { font-size:14px; color:#2b2620; }
+  .gender-btn { font-size:18px; padding:10px 26px; }
+  .gender-btn.sel { outline:2px solid #000; }
+  /* HUD */
+  #hud { position:absolute; left:0; top:0; z-index:6; padding:14px 16px; pointer-events:none;
+    font-size:15px; color:#17140f; text-shadow:0 1px 0 rgba(255,255,255,.5); line-height:1.6; }
+  #hud .r { position:absolute; left:auto; right:16px; top:14px; text-align:right; }
+  #crosshair { position:absolute; left:50%; top:50%; width:22px; height:22px; margin:-11px 0 0 -11px;
+    z-index:6; pointer-events:none; opacity:0; }
+  #crosshair::before, #crosshair::after { content:""; position:absolute; background:rgba(20,18,14,.8); }
+  #crosshair::before { left:10px; top:0; width:2px; height:22px; }
+  #crosshair::after { top:10px; left:0; height:2px; width:22px; }
+  #minimap { position:absolute; right:14px; top:14px; z-index:6; border-radius:50%;
+    border:1px solid rgba(20,18,14,.5); background:rgba(242,236,224,.55); }
+  #lockhint { position:absolute; left:50%; bottom:40px; transform:translateX(-50%); z-index:6;
+    font-size:16px; color:#17140f; background:rgba(242,236,224,.7); padding:8px 18px; border-radius:20px; }
+  /* 大地图 */
+  #bigmap { position:fixed; inset:0; z-index:30; background:rgba(242,236,224,.97);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; }
+  #bigmap h2 { font-size:30px; letter-spacing:6px; color:#17140f; }
+  #bigmap .tip { font-size:13px; color:#4a4234; }
+  #bigmap-c { border:2px solid #17140f; background:#efe9dc; cursor:crosshair; box-shadow:0 8px 30px rgba(0,0,0,.3); }
+  #bigmap .legend { display:flex; gap:18px; font-size:13px; color:#17140f; }
+  #bigmap .legend i { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+  /* 方向指引大黑箭头 */
+  #guide { position:fixed; inset:0; z-index:8; pointer-events:none; }
+  #cheat { position:absolute; left:0; bottom:0; width:100%; z-index:20; background:rgba(20,18,14,.9);
+    border-top:1px solid #555; padding:8px 12px; display:flex; gap:8px; align-items:center; }
+  #cheat input { flex:1; font-family:monospace; font-size:14px; background:#111; color:#0f0;
+    border:1px solid #444; padding:6px 10px; }
+  #cheat .hint { font-size:12px; color:#aaa; }
+  #toast { position:absolute; top:14px; left:50%; transform:translateX(-50%); background:rgba(20,18,14,.8);
+    border:1px solid #555; padding:6px 16px; border-radius:20px; font-size:14px; color:#f2ece0; z-index:15;
+    opacity:0; transition:opacity .3s; }
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="ink-overlay"></div>
+
+<!-- 标题 -->
+<div id="screen-title" class="overlay">
+  <h1>墨剑修仙录</h1>
+  <p class="tip">真 3D 第一人称 · 程序化水墨大世界原型<br>
+  核心：捏脸 → 境界修炼 → 肉身赶路/御剑飞行 → 内丹灵石 → 飞升彩色宇宙</p>
+  <button id="btn-start">开始游戏</button>
+  <p class="tip" style="font-size:12px">FPS 操控：点击画面锁定鼠标转视角（无畏契约手感）· W前/S后/A左/D右 · 御剑时 W油门/S后退 · Shift升挡/L降挡（共7挡，7挡拉线光速）· 空格升/C降 · 左键攻击 · 1键切换属性（火/水/雷等） · F洞府打坐 · T坐公共飞剑 · B吸收内丹 · M大地图(可锁定目标) · ` 作弊器</p>
+</div>
+
+<!-- 捏脸 -->
+<div id="screen-create" class="overlay hidden">
+  <h2>捏脸 · 选择道身</h2>
+  <div class="row" id="gender-row">
+    <button class="gender-btn sel" data-g="男">男修</button>
+    <button class="gender-btn" data-g="女">女修</button>
+  </div>
+  <div class="row" id="preset-row"></div>
+  <button id="btn-confirm">确定入世</button>
+</div>
+
+<!-- 游戏内 HUD -->
+<div id="hud" class="hidden"></div>
+<div id="crosshair"></div>
+<canvas id="minimap" width="156" height="156" class="hidden"></canvas>
+<div id="lockhint" class="hidden">▶ 点击画面锁定鼠标（FPS 视角）</div>
+
+<!-- 大地图（M 键） -->
+<div id="bigmap" class="hidden">
+  <h2>天地全图</h2>
+  <canvas id="bigmap-c" width="760" height="760"></canvas>
+  <div class="legend">
+    <span><i style="background:#17140f"></i>宗门</span>
+    <span><i style="background:#8a5a2b"></i>城镇</span>
+    <span><i style="background:#1b7a3a"></i>洞府</span>
+    <span><i style="background:#c0392b"></i>大妖</span>
+    <span><i style="background:#1a6ad6"></i>我</span>
+  </div>
+  <p class="tip">点击地图上的点位锁定目标 · 滚轮缩放地图 · 锁定后自动关闭地图并恢复移动 · M 或 Esc 关闭</p>
+</div>
+
+<!-- 方向指引箭头 -->
+<canvas id="guide" class="hidden"></canvas>
+
+<!-- 作弊器 -->
+<div id="cheat" class="hidden">
+  <span class="hint">作弊器(`关闭)：</span>
+  <input id="cheat-input" placeholder="inv on | realm 12 | exp 5000 | ls 999 | nd 10 | el 火 | tier 5 | help" autocomplete="off">
+</div>
+<div id="toast"></div>
+
+<script src="three.min.js"></script>
+<script src="CopyShader.js"></script>
+<script src="AfterimageShader.js"></script>
+<script src="EffectComposer.js"></script>
+<script src="ShaderPass.js"></script>
+<script src="MaskPass.js"></script>
+<script src="RenderPass.js"></script>
+<script src="AfterimagePass.js"></script>
+<script src="LuminosityHighPassShader.js"></script>
+<script src="UnrealBloomPass.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

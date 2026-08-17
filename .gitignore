@@ -1,0 +1,21 @@
+# ---- 排除项（与网页端运行无关 / 体积过大）----
+
+# 已废弃的视频幕墙方案素材（仙宫.mp4 等），体积大且不参与运行
+视频素材/
+
+# 建筑模型 / Unity Hub 安装器残留（非网页端文件）
+建筑模型/
+Unity Hub/
+
+# 注意：SectUnity（Unity 工程）不在此忽略，由分支自行决定是否加入。
+# 当前 web-prototype 分支只提交网页端文件；main 分支推进 Unity 时可正常 git add SectUnity。
+
+# 依赖
+node_modules/
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 本地 AI 工作日志（非项目资产）
+.workbuddy/

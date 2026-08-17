@@ -1,0 +1,21 @@
+Jade Ascent（玉霄飞升）网页端 · 运行说明
+
+【需要】
+- 安装 Node.js（官网 https://nodejs.org 下载 LTS 版，一路下一步即可）
+
+【三步运行】
+1. 在本文件夹里打开命令行（终端）
+2. 输入：node server.js
+3. 浏览器打开：http://localhost:8000
+
+【操作】
+- WASD 移动，鼠标控制视角
+- 靠近宗门 500 里内按 F 进入内部
+- 修为达元婴后按 1 御剑飞行
+- Shift 慢跑
+
+【注意】
+- 必须经 server.js 启动，不要直接双击 index.html（会白屏 / 加载失败）
+- 想让别人也能玩：把 server.js 部署到支持 Node 的平台
+  （Render / Railway / Koyeb 等免费层，启动命令填 node server.js、端口 8000）
+  即可获得一个公网地址，任何人点开即玩
