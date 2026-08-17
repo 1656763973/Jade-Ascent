@@ -1,4 +1,4 @@
-Jade Ascent（玉霄飞升）网页端 · 运行说明
+Jadeward（玉霄飞升）网页端 · 运行说明
 
 【需要】
 - 安装 Node.js（官网 https://nodejs.org 下载 LTS 版，一路下一步即可）
