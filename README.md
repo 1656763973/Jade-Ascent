@@ -69,4 +69,4 @@ Open an issue or PR — especially if you can contribute **better palace models*
 
 ## 📄 License
 
-MIT — do what you like, just keep the copyright notice.
+BSD 3 — do what you like, just keep the copyright notice.
