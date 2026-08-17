@@ -1,12 +1,12 @@
-# Jade Ascent (玉霄飞升) — Ink-Wash Xianxia 3D Prototype
+# Jadeward (玉霄飞升) — Ink-Wash Xianxia 3D Prototype
 
-> **Jade Ascent (玉霄飞升)** is an open-source 3D ink-wash (水墨) xianxia (修仙) PC game prototype inspired by *鬼谷八荒*. Explore a brush-painted mountain world in first person, approach a sect within 500 li and press F to enter a procedurally built immortal palace, then switch to a Black-Myth: Wukong-style third-person view to walk its halls. Sword-flight (御剑) unlocks at the 元婴 (Nascent Soul) realm.
+> **Jadeward (玉霄飞升)** is an open-source 3D ink-wash (水墨) xianxia (修仙) PC game prototype inspired by *鬼谷八荒*. Explore a brush-painted mountain world in first person, approach a sect within 500 li and press F to enter a procedurally built immortal palace, then switch to a Black-Myth: Wukong-style third-person view to walk its halls. Sword-flight (御剑) unlocks at the 元婴 (Nascent Soul) realm.
 >
 > The playable build uses a localized Three.js r128 with custom bloom/afterimage post-FX and procedural PBR palace materials. A Unity 2022 LTS + URP branch adds real `CharacterController` collision and supports dropping in an AI-generated `.glb` palace for film-grade detail. A tiny Node server serves UTF-8 + HTTP Range so it runs fully offline.
 >
 > Early prototype: the experience works, but palace fidelity is procedural geometry, not sculpted art. Better models and ink shaders are welcome. MIT licensed.
 
-*Repository name: **Jade Ascent** (玉霄飞升). Rename the project folder to `jade-ascent` to match the title.*
+*Repository name: **Jadeward** (玉霄飞升). Rename the project folder to `jade-ascent` to match the title.*
 
 ---
 
@@ -69,4 +69,4 @@ Open an issue or PR — especially if you can contribute **better palace models*
 
 ## 📄 License
 
-MIT — do what you like, just keep the copyright notice.
+BSD 3
